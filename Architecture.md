@@ -65,4 +65,4 @@ backtest   → core, signals, strategies, sim, risk, execution
 
 정책의 허용 목록은 구현 목록과 구분해서 읽는다. 예를 들어 `network_order_submit`은 정책에 선언된 capability 이름이며, 현재 실제 주문 함수나 transport는 구현되어 있지 않다. 일부 넓은 effect 허용에는 dev dependency와 예제의 요구도 포함된다. 정책을 변경할 때는 `.tla`를 수정해 검토하고, `#[allow]`나 Wiki 문장으로 정책을 우회하지 않는다. [정책과 명시적 한계](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/spec/arch/ArchitecturePolicy.tla)
 
-다음: [[데이터와 시점 정합성|Data%E2%80%90and%E2%80%90Point%E2%80%90in%E2%80%90Time]].
+다음: [데이터와 시점 정합성](https://github.com/KimSeogyu/parangsae/wiki/Data%E2%80%90and%E2%80%90Point%E2%80%90in%E2%80%90Time).
