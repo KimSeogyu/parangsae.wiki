@@ -61,6 +61,6 @@ collector의 생성 계약은 지원된 erasure와 source binding을 다룬다. 
 5. 모델, runtime, persistence, market realism을 각각의 계약에 맞게 검증한다.
 6. 새 연구의 source, clock, execution, 분모, 이력을 합의한 뒤 실행과 결과를 판단한다.
 
-설계 개선의 기준은 필요한 검사를 더하는 동시에, 잘못된 조작을 허용하던 경로를 줄이는 것이다. [[처음으로|Home]].
+설계 개선의 기준은 필요한 검사를 더하는 동시에, 잘못된 조작을 허용하던 경로를 줄이는 것이다. [처음으로](https://github.com/KimSeogyu/parangsae/wiki/Home).
 
 문체 참고: [ASD-STE100 공식 FAQ](https://www.asd-ste100.org/STE_faq.html) · [공식 도구 안내](https://asd-ste100.org/STEsoftware.html).
