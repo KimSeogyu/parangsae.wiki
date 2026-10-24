@@ -2,45 +2,49 @@
 
 **한국어** · [English](https://github.com/KimSeogyu/parangsae/wiki/Signals%E2%80%90and%E2%80%90Strategies-English)
 
-feature는 시장의 성질을 계산하고, target은 원하는 노출을 말하며, execution은 실제 주문·체결·점유 상태를 소유한다. 이 세 가지를 분리해야 feature 평가만으로 가상의 포지션이나 보유 시간이 생기지 않는다. [signals output](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/output.rs) · [execution feedback](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs)
+전략의 계산과 실행은 feature, target, execution의 세 단계로 나뉜다. Feature가 시장의 성질을 계산하면 target이 원하는 노출을 나타내고, execution이 실제 주문·체결·점유 상태를 관리한다. 포지션과 보유 시간은 이 마지막 단계의 실행 결과에서 정해진다. [signals output](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/output.rs) · [execution feedback](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs)
 
 ## 출력 타입
 
-`SignalOutput`은 decision timestamp, bar close, interval, `Decision`, `accept`를 담는다. `Decision`은 `Target(Target)` 또는 `Flat(FlatReason)`다. Flat reason에 nonzero target을 함께 담는 조합은 없다. funding stale/missing slot로 flat을 출력하는 것과 warmup으로 아직 출력이 없는 것은 다른 사건이다. `accept`는 emitter가 새 rebalance를 수용했음을 나타내므로 target ticks가 같아도 quantity 재산출의 계기가 될 수 있다. [출력 정의](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/output.rs)
+`SignalOutput`은 decision timestamp, bar close, interval, `Decision`, `accept`를 담는다. `Decision`은 `Target(Target)`과 `Flat(FlatReason)` 중 하나를 선택하므로, Flat reason과 nonzero target이 한 출력에 섞이지 않는다. Funding의 stale/missing slot로 내보낸 flat은 명시적인 판단 결과이고, warmup 중 출력이 없는 상태와 구분한다.
 
-feature 타입은 주문 목표가 아니다. 예를 들어 관측의 점수·regime feature와 거래 비중을 분리하여 같은 숫자형이라는 이유로 실행에 흘려 넣지 않는다. `Target`은 별도의 도메인 범위와 변환 경계를 가진다. [feature](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/feature.rs) · [Target](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/target.rs)
+`accept`는 emitter가 새 rebalance를 수용했음을 나타낸다. 따라서 target ticks가 같아도 `accept`가 바뀌면 quantity를 다시 산출할 수 있다. [출력 정의](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/output.rs)
+
+관측 점수와 regime feature는 시장을 설명하는 값이고, `Target`은 실행할 거래 비중을 나타내는 값이다. 구현은 두 역할을 별도 타입으로 나누며, `Target`에 고유한 도메인 범위와 변환 경계를 둔다. 같은 숫자 표현을 쓰더라도 실행에는 이 변환을 거친 값이 들어간다. [feature](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/feature.rs) · [Target](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/signals/src/target.rs)
 
 ## 현재 실행 계약
 
-`TargetSignal::on_bar`는 causal bar/funding view와 engine-created read-only `BookState`를 받고 `StrategyOutput`을 돌려준다. BookState는 admitted money, 실제 position, mark, `ExecutionPhase`를 제공한다. 전략이 자기 내부 timer만으로 체결을 추정하지 않게 한다.
+`TargetSignal::on_bar`는 causal bar/funding view와 engine이 만든 읽기 전용 `BookState`를 받아 `StrategyOutput`을 반환한다. `BookState`에는 admitted money, 실제 position, mark, `ExecutionPhase`가 담긴다. 전략은 내부 timer의 추정 대신 이 실행 상태를 기준으로 다음 동작을 정한다.
 
-| directive | 의미 |
+| Directive | 동작 |
 | --- | --- |
-| `SetTarget` | 출력 target에 따른 의도 변경 |
-| `Enter { event, hold }` | provenance와 actual-fill hold 조건이 있는 H4 진입 |
-| `Keep` | 진단용 target 값이 달라도 현재 order/quantity를 바꾸지 않음 |
+| `SetTarget` | 출력 target에 맞춰 주문 의도를 변경한다. |
+| `Enter { event, hold }` | Provenance와 actual-fill hold 조건을 담아 H4 진입을 요청한다. |
+| `Keep` | 진단용 target 값과 관계없이 현재 order/quantity를 유지한다. |
 
-실행 phase는 `Flat`, `EntryPending`, 실제 `entered_at`을 가진 `Open`, `ExitPending`, `Adjusting`이다. pending 진입과 pending 청산도 점유 상태다. H4는 execution context가 없거나 지원하지 않는 Adjusting 상태면 오류를 낸다. [TargetSignal과 BookState](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/signal.rs) · [directive와 phase](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs)
+실행 phase는 `Flat`, `EntryPending`, `Open`, `ExitPending`, `Adjusting`으로 나뉜다. `Open`은 실제 `entered_at`을 가지며, pending 진입과 pending 청산도 book을 점유한다. H4는 이 실행 맥락을 요구하므로 context가 없거나 지원하지 않는 Adjusting 상태를 만나면 오류를 반환한다. [TargetSignal과 BookState](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/signal.rs) · [directive와 phase](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs)
 
-## H4는 directional fade다
+## H4 funding-crowding fade
 
-H4 funding-crowding fade는 최근 settlement 합을 과거 분포와 비교해 crowded side를 찾고, 가격 확인 뒤 반대 방향으로 진입하는 **단일 USD-M 방향성 전략**이다. spot-long/perp-short carry인 C1과 다르다.
+H4는 최근 funding settlement의 합을 과거 분포와 비교해 crowded side를 찾는다. 가격 확인 조건을 만족하면 반대 방향으로 진입하는 **단일 USD-M 방향성 전략**이다. C1의 spot-long/perp-short carry는 별도의 두-leg 전략에 해당한다.
 
-현재 H4 정책은 feature 결과를 `H4Opportunity`로 분리하고 원래 settlement/episode/crowd side를 보존한다. `ActualHold`는 **실제 성공한 entry fill**에서 보유 시간을 계산한다. 72/168시간이 지난 첫 scheduled H1 + 1ms decision에 exit를 요청한다. pending entry는 새로운 tail로 교체하지 않고, pending close 중에는 재진입하지 않는다. 0-lot 요청은 fill이 아니므로 hold를 시작하지 않는다. [H4 구현](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/funding_fade.rs) · [ActualHold](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs) · [frozen amendment](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/prereg/2026-10-24-h4-causal-execution-amendment.md)
+H4 정책은 feature 결과를 `H4Opportunity`로 전달하면서 원래 settlement, episode, crowd side를 보존한다. 진입 후에는 `ActualHold`가 **실제 성공한 entry fill**부터 보유 시간을 센다. 72/168시간이 지난 첫 scheduled H1 + 1ms decision에서 exit를 요청한다.
 
-## warmup과 연구 실행 허용
+Pending entry는 원래 event를 유지하고, 새로운 tail로 교체하지 않는다. Pending close가 끝나야 다시 진입할 수 있다. 보유 시간도 실제 fill을 기준으로 시작하므로, 0-lot 요청은 hold를 시작하지 않는다. [H4 구현](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/funding_fade.rs) · [ActualHold](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/strategies/src/execution.rs) · [frozen amendment](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/prereg/2026-10-24-h4-causal-execution-amendment.md)
 
-scored start 이전에는 lookback을 채우는 `on_warmup_bar`만 사용한다. sizing, order, fill, funding settlement, equity score를 만들지 않는다. 첫 scored 결정은 실제 flat book에서 시작한다. warmup 상태나 feature상 hold가 실제 보유 포지션을 뜻하지 않는다. [run_targets 계약](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/engine.rs)
+## Warmup과 연구 시작 조건
 
-여러 first-batch/Batch2 family 구현이 존재하지만 코드 통합과 연구 시작 허용은 다르다. [PR #16](https://github.com/KimSeogyu/parangsae/pull/16)의 통합은 다른 family의 자동 실행 허가가 아니며 H3의 부족한 causal probe는 fail-closed다. family마다 prereg, source/use-time 계약, 실행 규칙, 평가 분모와 이력 한계를 확인해야 한다.
+Scored start 이전에는 `on_warmup_bar`가 lookback만 채운다. Sizing, order, fill, funding settlement, equity score는 scored 구간에서 처리하며, 첫 scored 결정은 실제 flat book에서 시작한다. 따라서 warmup이나 feature 내부의 hold 상태와 실제 보유 포지션을 구분할 수 있다. [run_targets 계약](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/engine.rs)
+
+First-batch와 Batch2의 여러 family가 [PR #16](https://github.com/KimSeogyu/parangsae/pull/16)을 통해 통합되었다. 연구를 시작하려면 각 family의 prereg, source/use-time 계약, 실행 규칙, 평가 분모와 이력 한계를 별도로 확인해야 한다. 코드 통합만으로 다른 family의 실행이 허용되지는 않으며, H3는 causal probe가 부족하면 fail-closed로 처리한다.
 
 ## 새 family를 추가할 때
 
-1. feature 식과 target·entry·exit 정책을 구분한다.
-2. 어떤 availability와 complete bar를 요구하는지 정한다.
-3. actual execution feedback을 소비하고 fill을 추측하지 않는다.
-4. warmup, missing/stale input, pending/zero-lot/terminal 상태를 관찰 가능한 case로 만든다.
-5. 미래 입력 변경이 앞선 출력에 영향을 주지 않는지 확인한다.
-6. 코드의 존재를 수익성·실행 허가·실거래 준비로 표현하지 않는다.
+1. Feature 식과 target·entry·exit 정책을 분리한다.
+2. 필요한 availability와 complete bar 조건을 정의한다.
+3. 실제 execution feedback을 사용해 체결 상태를 판단한다.
+4. Warmup, missing/stale input, pending/zero-lot/terminal 상태를 관찰 가능한 case로 만든다.
+5. 미래 입력을 바꿔도 앞선 출력이 유지되는지 확인한다.
+6. 수익성 근거, 연구 실행 승인, 실거래 준비 상태를 구현 상태와 구분해 기록한다.
 
 다음: [[백테스트와 회계|Backtesting%E2%80%90and%E2%80%90Accounting]].
