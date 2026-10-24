@@ -2,7 +2,7 @@
 
 **한국어** · [English](https://github.com/KimSeogyu/parangsae/wiki/Home-English)
 
-parangsae는 시장 데이터를 수집하고, 전략을 연구하며, 주문과 회계의 상태 전이를 오프라인에서 재현하는 Rust 프로젝트다. Binance USD-M BTCUSDT를 출발점으로 삼아 1분~4시간 봉과 수십 분~수일의 보유 기간을 다룬다. [프로젝트 개요](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/README.md)
+parangsae는 시장 데이터를 수집하고, 전략을 연구하며, 주문과 회계의 상태 전이를 오프라인에서 재현하는 Rust 프로젝트다. Binance USD-M BTCUSDT를 출발점으로 삼아 1분부터 4시간까지의 봉과 수십 분부터 수일까지의 보유 기간을 다룬다. [프로젝트 개요](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/README.md)
 
 시스템은 데이터 수집, 연구 백테스트, 합성 paper 실행으로 나뉜다. collector는 공개 archive를 정규화하고, 백테스트는 의사결정 시점에 사용할 수 있는 데이터로 전략을 평가한다. paper 실행 계층은 위험 승인과 체결 증거를 바탕으로 주문 상태와 장부를 함께 갱신한다. 이 Wiki는 각 경로의 구조와 동작, 그리고 경로 사이의 데이터·권한 경계를 설명한다.
 
@@ -17,22 +17,22 @@ parangsae는 시장 데이터를 수집하고, 전략을 연구하며, 주문과
 | paired carry | 합성 입력을 받는 `CarryEngine`이 별도 `CarryLedger`로 두 leg와 한 자본 풀을 관리한다. |
 | 명세 기반 생성 | collector의 closed partition data fold를 생성하여 행 비교·그룹화·종료 결과를 처리한다. |
 
-현재 실행 환경은 합성 입력을 사용하는 오프라인 환경이다. 세부 지원 범위와 개발 과제는 [[현재 한계와 다음 경계|Limits%E2%80%90and%E2%80%90Roadmap]]에 정리했다. [paper engine](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/paper.rs) · [replay](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs) · [collector 생성 경계](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/spec/sgd/README.md)
+현재 실행 환경은 합성 입력을 사용하는 오프라인 환경이다. 세부 지원 범위와 개발 과제는 [현재 한계와 다음 경계](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap)에 정리했다. [paper engine](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/paper.rs) · [replay](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs) · [collector 생성 경계](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/spec/sgd/README.md)
 
 ## 읽는 순서
 
 | 문서 | 답하는 질문 |
 | --- | --- |
-| [[Specification guided development|Specification%E2%80%90Guided%E2%80%90Development]] | 잘못된 조작을 API에서 어떻게 제거하는가 |
-| [[아키텍처와 상태 소유권|Architecture]] | 어느 모듈이 무엇을 소유하는가 |
-| [[데이터와 시점 정합성|Data%E2%80%90and%E2%80%90Point%E2%80%90in%E2%80%90Time]] | 어떤 사실을 언제 사용할 수 있는가 |
-| [[신호와 전략 인터페이스|Signals%E2%80%90and%E2%80%90Strategies]] | feature와 주문 의도, 실제 체결을 어떻게 나누는가 |
-| [[백테스트와 회계|Backtesting%E2%80%90and%E2%80%90Accounting]] | 비용·funding·의사결정 자금·종료 순서는 무엇인가 |
-| [[Risk와 주문 lifecycle|Execution%E2%80%90Lifecycle]] | 승인·Unknown·halt를 어떻게 묶는가 |
-| [[오프라인 paper와 재시작|Paper%E2%80%90Replay]] | 입력을 기록하고 실제 권한을 어떻게 다시 만드는가 |
-| [[Carry 회계와 lifecycle|Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle]] | 두 leg와 한 자본 풀을 어떻게 연결하는가 |
-| [[개발 절차와 검증|Development%E2%80%90and%E2%80%90Verification]] | 변경을 어떤 근거로 수용하는가 |
-| [[현재 한계와 다음 경계|Limits%E2%80%90and%E2%80%90Roadmap]] | 구현·증거·미지원 범위를 어떻게 구별하는가 |
+| [Specification guided development](https://github.com/KimSeogyu/parangsae/wiki/Specification%E2%80%90Guided%E2%80%90Development) | 잘못된 조작을 API에서 어떻게 제거하는가 |
+| [아키텍처와 상태 소유권](https://github.com/KimSeogyu/parangsae/wiki/Architecture) | 어느 모듈이 무엇을 소유하는가 |
+| [데이터와 시점 정합성](https://github.com/KimSeogyu/parangsae/wiki/Data%E2%80%90and%E2%80%90Point%E2%80%90in%E2%80%90Time) | 어떤 사실을 언제 사용할 수 있는가 |
+| [신호와 전략 인터페이스](https://github.com/KimSeogyu/parangsae/wiki/Signals%E2%80%90and%E2%80%90Strategies) | feature와 주문 의도, 실제 체결을 어떻게 나누는가 |
+| [백테스트와 회계](https://github.com/KimSeogyu/parangsae/wiki/Backtesting%E2%80%90and%E2%80%90Accounting) | 비용·funding·의사결정 자금·종료 순서는 무엇인가 |
+| [Risk와 주문 lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Execution%E2%80%90Lifecycle) | 승인·Unknown·halt를 어떻게 묶는가 |
+| [오프라인 paper와 재시작](https://github.com/KimSeogyu/parangsae/wiki/Paper%E2%80%90Replay) | 입력을 기록하고 실제 권한을 어떻게 다시 만드는가 |
+| [Carry 회계와 lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle) | 두 leg와 한 자본 풀을 어떻게 연결하는가 |
+| [개발 절차와 검증](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification) | 변경을 어떤 근거로 수용하는가 |
+| [현재 한계와 다음 경계](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap) | 구현·증거·미지원 범위를 어떻게 구별하는가 |
 
 모델의 상태와 전이를 함께 보려면 [Pele 모델 그림](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations)을 참고한다.
 
