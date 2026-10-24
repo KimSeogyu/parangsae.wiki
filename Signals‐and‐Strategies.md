@@ -47,4 +47,4 @@ First-batch와 Batch2의 여러 family가 [PR #16](https://github.com/KimSeogyu/
 5. 미래 입력을 바꿔도 앞선 출력이 유지되는지 확인한다.
 6. 수익성 근거, 연구 실행 승인, 실거래 준비 상태를 구현 상태와 구분해 기록한다.
 
-다음: [[백테스트와 회계|Backtesting%E2%80%90and%E2%80%90Accounting]].
+다음: [백테스트와 회계](https://github.com/KimSeogyu/parangsae/wiki/Backtesting%E2%80%90and%E2%80%90Accounting).
