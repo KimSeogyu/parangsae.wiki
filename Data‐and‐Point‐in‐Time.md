@@ -59,4 +59,4 @@ Collector의 verify는 materialized coverage와 admitted archive를 기준으로
 
 각 연구는 해당 source와 use-time 계약에 따라 데이터를 사용한다. H1/H2에서 수용한 출처도 H4/H5/C1에서는 별도의 admission을 거치며, 특정 두 분의 mark carry 허용은 그 구간에만 적용한다. 공개 계약에는 funding settlement mark의 부재, archive ReceivedTs의 한계, 불완전한 탐색 이력이 기록되어 있다. Holdout은 `2025-10-01 00:00 UTC`부터 닫혀 있으므로, 문서와 source checksum을 확인한 뒤에도 접근·실행에는 별도 승인이 필요하다. [read path](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/docs/data/research-read-path.md) · [H1/H2 계약](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/docs/data/h1-h2-reconstructed-snapshot.md) · [H4 amendment](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/prereg/2026-10-24-h4-causal-execution-amendment.md) · [C1 상태](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/candidates/positive-funding-carry.md)
 
-다음: [[신호와 전략 인터페이스|Signals%E2%80%90and%E2%80%90Strategies]].
+다음: [신호와 전략 인터페이스](https://github.com/KimSeogyu/parangsae/wiki/Signals%E2%80%90and%E2%80%90Strategies).
