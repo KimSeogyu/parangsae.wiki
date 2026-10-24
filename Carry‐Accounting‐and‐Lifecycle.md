@@ -56,4 +56,4 @@ Perp hedge는 현재 관측 가능한 fee-net spot을 기준으로 진행한다.
 
 C1은 아직 preregistered되거나 실행되지 않은 설계 후보다. 7/14일 maximum-hold 제안 외에 entry, costs, clocks, source admission, capital/margin, sampling/gates를 확정해야 하며, spot clock quarantine와 funding mark gap도 남아 있다. 현재 CarryEngine의 범위는 합성 입력 foundation까지로, historical price runner, exchange transport, production journal은 없다. 따라서 합성 검증 결과는 dataset 승인, C1 실행·성과 또는 paper 배치 허가와 별도로 다룬다. [C1 DESIGN_CANDIDATE_NOT_PREREGISTERED NOT_RUN](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/candidates/positive-funding-carry.md)
 
-다음: [[개발 절차와 검증|Development%E2%80%90and%E2%80%90Verification]].
+다음: [개발 절차와 검증](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification).
