@@ -57,4 +57,4 @@ paper_replay resume <fixture.json> <existing-journal> [--stop-after <total-input
 
 Resume은 session과 durable command prefix가 fixture와 정확히 일치할 때만 진행한다. `--stop-after`는 이번 호출에서 추가할 개수가 아니라 **처리할 총 input 개수**를 지정한다. 알려진 상한을 넘으면 journal create/recover 전에 거절하지만, 이미 처리한 prefix보다 작은 값인지는 reopen 후 확인한다. 이 순서 때문에 잘못된 하한을 전달한 호출도 filesystem을 바꿀 수 있다. [CLI 구현](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/bin/paper_replay.rs)
 
-다음: [[Carry 회계와 lifecycle|Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle]].
+다음: [Carry 회계와 lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle).
