@@ -45,7 +45,7 @@ Hidden-money/control divergence, 필요한 control 부재, overflow, 경계 전 
 - funding cash change의 부호는 `-(position × mark × rate)`다. 양의 rate에서 long은 지급하고 short는 수취한다.
 - 단일 Ledger equity는 cash + marked signed position이다.
 
-Carry 회계는 spot cash와 derivative collateral을 분리하는 [[별도 CarryLedger|Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle]]를 사용한다. 이 구분은 perpetual short principal을 가용 자본으로 잘못 계산하는 일을 막는다. 단일 Ledger와 carry account의 잔액은 각각의 회계 모델에 따라 해석한다. [회계 구현](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/sim/src/ledger.rs) · [carry 회계](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/sim/src/carry.rs)
+Carry 회계는 spot cash와 derivative collateral을 분리하는 [별도 CarryLedger](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle)를 사용한다. 이 구분은 perpetual short principal을 가용 자본으로 잘못 계산하는 일을 막는다. 단일 Ledger와 carry account의 잔액은 각각의 회계 모델에 따라 해석한다. [회계 구현](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/sim/src/ledger.rs) · [carry 회계](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/sim/src/carry.rs)
 
 ## walk-forward와 보고서
 
@@ -55,4 +55,4 @@ H4 보고서는 raw stream을 축약하기 전에 원래 crowd side/event/episod
 
 `G = N + fees + slippage - F`는 기록된 손익에서 비용과 funding을 더하고 빼는 accounting addback이다. 비용이 없는 조건으로 전략을 다시 실행한 결과와 구분하며, `F/G`는 `G > 0`일 때만 정의한다. [H4 reducer](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/h4_report.rs) · [보고 계약](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/research/prereg/2026-10-24-h4-causal-execution-amendment.md)
 
-전략 edge를 평가할 때는 회계와 보고서의 재현성에 더해 availability 가정, 불완전한 탐색 이력, 닫힌 holdout을 함께 고려한다. 다음: [[Risk와 주문 lifecycle|Execution%E2%80%90Lifecycle]].
+전략 edge를 평가할 때는 회계와 보고서의 재현성에 더해 availability 가정, 불완전한 탐색 이력, 닫힌 holdout을 함께 고려한다. 다음: [Risk와 주문 lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Execution%E2%80%90Lifecycle).
