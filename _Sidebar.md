@@ -15,8 +15,6 @@
 | [Carry 회계와 lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle) | [Carry accounting and lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle-English) |
 | [개발 절차와 검증](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification) | [Development and verification](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification-English) |
 | [현재 한계와 다음 경계](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap) | [Limits and next boundaries](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap-English) |
+| [Pele 모델 그림](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations) | [Pele model diagrams](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations-English) |
 
 [소스 저장소 / Source repository](https://github.com/KimSeogyu/parangsae)
-
-
-[Pele 그림](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations) · [Pele diagrams](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations-English)
