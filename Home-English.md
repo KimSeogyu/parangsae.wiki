@@ -84,3 +84,8 @@ This Wiki uses each technical term with the meaning below. API names and code ke
 The English pages use ASD-STE100 Issue 9 as the style target. They use short sentences, active voice, and consistent technical terms. The Korean pages give the same meaning in short, clear sentences. STE applies to English. The Korean pages do not claim STE compliance. [Official FAQ](https://www.asd-ste100.org/STE_faq.html)
 
 The review covered sentence length, active voice, and consistent technical terms. It did not validate every word, meaning, or part of speech against the full dictionary. These pages do not claim certification or complete compliance. Automated length checks do not replace technical review or review against the full standard. [Official tool guidance](https://asd-ste100.org/STEsoftware.html)
+
+
+## Generated model diagrams
+
+[Open the Pele model diagrams](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations-English). These images show stored models. They are not new verification results.
