@@ -17,3 +17,6 @@
 | [현재 한계와 다음 경계](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap) | [Limits and next boundaries](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap-English) |
 
 [소스 저장소 / Source repository](https://github.com/KimSeogyu/parangsae)
+
+
+[Pele 그림](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations) · [Pele diagrams](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations-English)
