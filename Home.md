@@ -84,3 +84,8 @@ Wiki는 설명서다. 작업 규칙은 [AGENTS.md](https://github.com/KimSeogyu/
 영어 문서는 ASD-STE100 Issue 9를 문체 기준으로 삼는다. 짧은 문장, 능동형, 일관된 기술 용어를 적용했다. 한국어 문서는 같은 뜻을 짧고 명확하게 전달한다. STE는 영어 규칙이며 한국어 준수를 주장하지 않는다. [공식 FAQ](https://www.asd-ste100.org/STE_faq.html)
 
 검토는 문장 길이, 능동형, 기술 용어의 일관성을 다뤘다. 전체 사전의 단어·의미·품사를 모두 검증하지는 않았다. 인증이나 완전한 준수를 주장하지 않는다. 자동 길이 검사는 기술 의미와 전체 표준 검토를 대신하지 않는다. [공식 도구 안내](https://asd-ste100.org/STEsoftware.html)
+
+
+## 실제 모델 그림
+
+[Pele로 생성한 모델 그림](https://github.com/KimSeogyu/parangsae/wiki/Model-Visualizations)을 확인하세요. 그림은 저장된 모델을 표시하며, 새로운 검증 결과가 아닙니다.
