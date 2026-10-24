@@ -69,4 +69,4 @@ Workflow는 `ubuntu-latest`에서 동작한다. Standalone TLC/Kani는 변경 �
 
 AGENTS는 live-trading gate, order-submit capability, API secrets, mainnet order, required CI/branch protection, force-push, stored market data 삭제에 별도 인간 승인을 요구한다. 개발 검증과 이 승인은 목적이 다르므로 문서 작성이나 녹색 CI로 대체할 수 없다. `python-legacy`의 사용 범위는 reference only이며 실행과 포팅은 허용하지 않는다. [승인과 legacy 제한](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/AGENTS.md)
 
-다음: [[현재 한계와 다음 경계|Limits%E2%80%90and%E2%80%90Roadmap]].
+다음: [현재 한계와 다음 경계](https://github.com/KimSeogyu/parangsae/wiki/Limits%E2%80%90and%E2%80%90Roadmap).
