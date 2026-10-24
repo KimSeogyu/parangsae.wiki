@@ -2,7 +2,7 @@
 
 [한국어](https://github.com/KimSeogyu/parangsae/wiki/Specification%E2%80%90Guided%E2%80%90Development) · **English**
 
-The project does not aim to add verification documents and checkers without limit. It is to **design types and state ownership so that ordinary callers cannot express or perform operations the specification forbids**. An agent uses small APIs with clear meanings. It does not change internal state freely. Formal verification and tests examine these boundaries. [Design direction](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/README.md)
+The project does not aim to add verification documents and checkers without limit. The project uses **types and state ownership to prevent callers from expressing or performing operations that the specification forbids**. An agent uses small APIs with clear meanings. It does not change internal state freely. Formal verification and tests examine these boundaries. [Design direction](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/README.md)
 
 ## From a source of truth to an executable boundary
 
@@ -63,7 +63,7 @@ The `spec/sgd` command `npm --prefix spec/sgd run verify` performs a readonly fr
 - Did the change merely add a checker for invalid state, or make that state unavailable to callers?
 - Do two owners independently mutate the same fact?
 - Does restart reconstruct authority from original inputs, or trust a snapshot to restore authority?
-- Is an unchecked writer or restoration path left behind the generated API?
+- Does the generated API leave an unchecked writer or restoration path?
 - Does the check actually fail on the broken implementation?
 
 The answer must identify the removed invalid paths and the remaining assumptions. It must not claim a proof of the entire system. Next: [Development and verification](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification-English).
