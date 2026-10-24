@@ -71,4 +71,4 @@ private ownership은 필드 직접 대입, 승인 복제, 불필요한 enum 조�
 - generated API 뒤의 writer와 restoration 경로에도 같은 경계가 적용되는가?
 - 고장 대조군에서 검증이 실제로 실패하는가?
 
-검토 결과에는 제거한 잘못된 경로와 여전히 필요한 전제를 함께 남긴다. 다음: [[개발 절차와 검증|Development%E2%80%90and%E2%80%90Verification]].
+검토 결과에는 제거한 잘못된 경로와 여전히 필요한 전제를 함께 남긴다. 다음: [개발 절차와 검증](https://github.com/KimSeogyu/parangsae/wiki/Development%E2%80%90and%E2%80%90Verification).
