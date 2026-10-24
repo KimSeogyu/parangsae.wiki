@@ -2,9 +2,11 @@
 
 [한국어](https://github.com/KimSeogyu/parangsae/wiki/Paper%E2%80%90Replay) · **English**
 
-Paper replay is an **engineering fixture using synthetic inputs**. It is neither a market-strategy replay nor an exchange paper account. Replay first writes the original inputs and injected times to the journal. These inputs then go to the pure PaperEngine. A restart under the same protocol reconstructs actual Risk authority and accounting. It does not serialize approval tokens or arbitrary checkpoints and restore them as authority. [OfflineReplay](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs)
+Paper replay records original inputs and injected times so that the pure `PaperEngine` can reconstruct approvals and accounting after a restart. It writes each input before applying it, then replays the initial session and commands under the same protocol. Recovery therefore derives authority from **an engineering fixture with synthetic inputs**, rather than serialized approval tokens or arbitrary checkpoints. [OfflineReplay](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs)
 
-## Boundary order
+## From recording to restart
+
+`PaperEngine::new` validates the session, while each command passes through the same admission boundary as the wire decoder. Replay writes and syncs a complete frame before sending the command to the engine.
 
 ```text
 PaperSession → session validation in PaperEngine::new
@@ -19,17 +21,15 @@ restart
   → reapply the original inputs and original clocks in order
 ```
 
-If the journal contains a durable input that the engine did not apply, restart replay applies it. This design does not record only successful outcomes. Replay also reproduces schema-valid engine refusals and latched protocol errors from their original inputs. [Apply and resume](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs)
+Restart replay applies any durable input that the engine had not yet processed. Because the journal records inputs rather than only successful outcomes, it also reproduces schema-valid engine refusals and latched protocol errors. A new private engine uses this sequence to rebuild actual Risk authority and accounting. [Apply and resume](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs)
 
-## Native inputs pass through the same protocol
+## Matching native inputs to the wire protocol
 
-If the restart decoder cannot read an input, do not write it to the journal. This rule also applies to native Rust inputs.
+Native Rust inputs must decode to the same values after restart. `PaperCommand::admit` round-trips each command through the existing wire conversion and compares the complete value. Admission rejects invalid zero-valued mark, order, and fill fields, including nested fills, before journal or engine mutation. It returns a typed input error for these failures. In contrast, a schema-valid input enters the journal unchanged even when the engine refuses it. [PR #23](https://github.com/KimSeogyu/parangsae/pull/23) strengthened this separation between protocol admission and engine behavior. [Admit](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/paper_event.rs)
 
-`PaperCommand::admit` round-trips it through the existing wire conversion and verifies equality of the complete value. Admission refuses invalid zero-valued mark, order, and fill fields, including nested fills. It returns a typed input error before journal or engine mutation. Admission preserves schema-valid inputs unchanged, even if the engine may refuse them. [PR #23](https://github.com/KimSeogyu/parangsae/pull/23) strengthened this distinction. [Admit](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/paper_event.rs)
+Input-schema errors, engine refusals, and storage corruption therefore require separate interpretation. Admission validates new inputs, without repairing historical invalid complete records or migrating the protocol.
 
-This change does not repair historical invalid complete records. It does not add protocol migration. Input-schema errors, engine refusals, and storage corruption are different errors.
-
-## Journal guarantees and limits
+## Journal recovery rules
 
 | Item | Current behavior |
 | --- | --- |
@@ -38,23 +38,23 @@ This change does not repair historical invalid complete records. It does not add
 | Write order | Write and sync the complete frame before applying it to the engine |
 | Normal restart | Reconstruct from the initial session and inputs of the same version |
 | Incomplete final frame | Recover only through the valid complete prefix |
-| Complete/interior corruption | Refuse it. Do not silently skip it |
+| Complete/interior corruption | Refuse the corrupt record instead of skipping it |
 | Uncertain append | Poison the handle and require reopening/recovery |
 | Capacity | 1 MiB per record, 64 MiB per journal, at most 16,384 records |
 
-[Journal implementation and constants](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/journal.rs)
+Recovery can retain the valid complete prefix when the final frame is incomplete. Corruption in a complete record or inside the journal instead causes refusal. Digests detect accidental corruption in the framing mechanism, rather than authenticating malicious changes or proving economic meaning. [Journal implementation and constants](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/journal.rs)
 
-Digests help the framing mechanism detect accidental corruption. They do not authenticate data against malicious changes or prove economic meaning. The scope assumes one process and one writer. The implementation has no interprocess lock. Concurrent writers, power-loss durability, injected I/O fault coverage, and protocol migration are outside this scope. [Replay limits](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs) · [Integration PR #17](https://github.com/KimSeogyu/parangsae/pull/17)
+The implementation assumes one process and one writer, without an interprocess lock. Current stop/resume evidence covers separate processes that use the same protocol. Concurrent writers, power-loss durability, injected I/O fault coverage, and protocol migration remain outside that verification scope. The feature supports synthetic-input recovery, not a production journal, historical market or exchange replay, or an exchange paper account. [Replay limits](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/offline_replay/mod.rs) · [Integration PR #17](https://github.com/KimSeogyu/parangsae/pull/17)
 
-## CLI contract
+## CLI usage conditions
 
-The following describes the interface. It does not report a fixture execution or the use of market data.
+The CLI applies a fixture's session and command array to a new journal or continues from an existing journal.
 
 ```text
 paper_replay run <fixture.json> <new-journal> [--stop-after <total-input-count>]
 paper_replay resume <fixture.json> <existing-journal> [--stop-after <total-input-count>]
 ```
 
-A fixture contains a session and an array of commands. Resume requires the session and durable command prefix to match the fixture exactly. `--stop-after` means the **total input count**, not the number to append in this invocation. The CLI refuses a count above the known upper bound before journal creation or recovery. The CLI verifies the lower bound against the processed prefix after reopening. Thus, some invalid CLI inputs can change the filesystem. [CLI implementation](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/bin/paper_replay.rs)
+Resume requires an exact match between the fixture and the journal's session and durable command prefix. `--stop-after` specifies the **total input count**, rather than the number to append during this invocation. The CLI refuses a count above the known upper bound before journal creation or recovery. It checks whether the count falls below the processed prefix only after reopening. As a result, a call with an invalid lower bound can still change the filesystem. [CLI implementation](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/backtest/src/bin/paper_replay.rs)
 
-The current stop/resume verification provides engineering evidence from separate processes that use the same protocol. Do not extend this evidence to a production journal, storage-device power-loss durability, or historical exchange replay. Next: [Carry accounting and lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle-English).
+Next: [Carry accounting and lifecycle](https://github.com/KimSeogyu/parangsae/wiki/Carry%E2%80%90Accounting%E2%80%90and%E2%80%90Lifecycle-English).
