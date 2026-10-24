@@ -47,4 +47,4 @@ OrderLifecycle v3.1의 pinned TLC 기록은 **1 intent** 범위에서 완료된 
 
 execution에는 signed USD-M demo query/cancel 데이터를 만드는 codec이 포함되어 있다. 이 codec의 역할은 payload와 서명 생성까지이며, account 접근이나 order submit을 수행할 network transport는 없다. PaperEngine은 expired order의 late priced recovery를 unsupported 오류로 거절한다. 수작성 checkpoint 복원은 lifecycle validation까지만 담당하고 full portfolio authority는 복원하지 않는다. [모듈 설명](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/lib.rs) · [paper errors](https://github.com/KimSeogyu/parangsae/blob/2f7b2afeefc0a2d121a0b4589324e364fb0e9dc8/crates/execution/src/paper.rs)
 
-다음: [[오프라인 paper와 재시작|Paper%E2%80%90Replay]].
+다음: [오프라인 paper와 재시작](https://github.com/KimSeogyu/parangsae/wiki/Paper%E2%80%90Replay).
